@@ -10,10 +10,10 @@
 mode: agency
 
 server:
-  # 8085 is where TNSW's services list in config.yaml points its "dea" service.
-  port: 8085
+  # 8084 is where TNSW's services list in config.yaml points its "dea" service.
+  port: 8084
   logLevel: debug
-  serviceURL: http://localhost:8085
+  serviceURL: http://localhost:8084
   maxRequestBytes: 1048576
   readHeaderTimeout: 5s
   readTimeout: 15s
@@ -108,7 +108,8 @@ flows:
     # in the case's attributes.
     caseColumns: { name: /traderCompany/name }
     workflows:
-      - { id: dea_boat_note_approval, clients: [tnsw] }
+      - { id: dea_application_review, clients: [tnsw] }
+      - { id: dea_quality_inspection, clients: [tnsw] }
 
 # The dea folder of a one-trade-artifacts clone next to this repo, relative
 # to where the server runs (the repo root). Point root at another clone's
@@ -127,7 +128,7 @@ artifactLoader:
 # The DEA portal (the trader-app in agency mode).
 cors:
   allowedOrigins:
-    - http://localhost:5178
+    - http://localhost:5177
   allowedMethods: [GET, POST, PUT, DELETE, OPTIONS]
   allowedHeaders: [Content-Type, Authorization]
   allowCredentials: true
