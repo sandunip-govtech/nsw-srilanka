@@ -1,6 +1,6 @@
 # TNSW's agency clients: the M2M client each agency calls TNSW with (CDA_TO_NSW,
-# EFC_TO_NSW, FCAU_TO_NSW, NPQS_TO_NSW and SLTB_TO_NSW), and the roles that grant them
-# the NSW API. All five hold AGENCY_TO_TNSW; NPQS_TO_NSW also holds
+# DEA_TO_NSW, EFC_TO_NSW, FCAU_TO_NSW, NPQS_TO_NSW and SLTB_TO_NSW), and the roles that
+# grant them the NSW API. All six hold AGENCY_TO_TNSW; NPQS_TO_NSW also holds
 # AGENCY_TO_TNSW_PRIVILEGED for storage:internalwrite, the scope of the internal
 # upload route. Needs 10-nsw-platform.yaml.
 #
@@ -27,6 +27,8 @@ assignments:
   - id: 01a13912-e039-7385-947d-9c38ce44e56d
     type: app
   - id: 01a13912-e193-75f7-b42d-bb146f782490
+    type: app
+  - id: 78e3d23f-5032-4e89-b40a-c16e3262a0c4
     type: app
   - id: 01a13912-e345-7d54-8bc2-d72a77458fda
     type: app
@@ -125,6 +127,61 @@ inboundAuthConfig:
   - type: oauth2
     config:
       clientId: EFC_TO_NSW
+      clientSecret: "{{ .M2M_CLIENT_SECRET }}"
+      grantTypes:
+        - client_credentials
+      tokenEndpointAuthMethod: client_secret_basic
+      pkceRequired: false
+      publicClient: false
+      requirePushedAuthorizationRequests: false
+      dpopBoundAccessTokens: false
+      includeActClaim: false
+      token:
+        accessToken:
+          userConfig:
+            validityPeriod: 3600
+          clientConfig:
+            validityPeriod: 3600
+        idToken:
+          validityPeriod: 3600
+        refreshToken:
+          validityPeriod: 86400
+      scopes:
+        - task:write
+        - consignment:read
+        - storage:read
+        - storage:write
+      userInfo:
+        responseType: JSON
+      scopeClaims:
+        phone:
+        profile:
+        roles:
+          - roles
+        address:
+        email:
+---
+# File: DEA_TO_NSW_M2M.yaml
+resource_type: application
+id: 78e3d23f-5032-4e89-b40a-c16e3262a0c4
+ouId: 01a1a224-2db6-7eb0-8113-d7d3abf81c1d
+name: DEA_TO_NSW_M2M
+description: Machine-to-machine integration for DEA to NSW
+type: m2m
+authFlowId: 01900000-0000-7000-8000-000000000061
+registrationFlowId: 01900000-0000-7000-8000-000000000064
+isRegistrationFlowEnabled: false
+recoveryFlowId: 01900000-0000-7000-8000-000000000067
+isRecoveryFlowEnabled: false
+signOutFlowId: 01900000-0000-7000-8000-00000000006a
+assertion:
+  validityPeriod: 3600
+loginConsent:
+  validityPeriod: 0
+inboundAuthConfig:
+  - type: oauth2
+    config:
+      clientId: DEA_TO_NSW
       clientSecret: "{{ .M2M_CLIENT_SECRET }}"
       grantTypes:
         - client_credentials

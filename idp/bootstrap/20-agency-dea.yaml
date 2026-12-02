@@ -1,0 +1,307 @@
+# Agency: DEA. Its OU, API resource server, officer role and group, officer portal,
+# and the NSW_TO_DEA M2M client with its role (it injects into the agency and replies
+# on its parked steps). DEA's own client for calling TNSW, DEA_TO_NSW, is in
+# 15-tnsw-agency-clients.yaml. Needs 10-nsw-platform.yaml.
+#
+# LOCAL-DEV bootstrap, mounted by compose.yml's thunderid-setup and applied with the
+# image's own documents as one upsert import (see idp/README.md). Client IDs and the
+# localhost URIs are the local-dev values; client secrets come from M2M_CLIENT_SECRET.
+# Placeholders resolve from idp/.env before parsing, comments included, so never
+# write placeholder syntax in a comment.
+
+# File: DEA.yaml
+resource_type: organization_unit
+id: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+handle: dea
+name: DEA
+description: Department of Export Agriculture
+parent: 01a13912-d1aa-7deb-8259-1f32e1f7983b
+isRegistrationFlowEnabled: false
+isRecoveryFlowEnabled: false
+createdAt:
+updatedAt:
+---
+# File: DEA_API.yaml
+resource_type: resource_server
+id: ea296a84-d286-493c-afd6-5c4f8d757318
+name: DEA API
+description: DEA API resource server
+identifier: https://api.dea.nsw-agency.local
+type: API
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+delimiter: ":"
+resources:
+  - name: Workflow
+    handle: workflow
+    description: Workflow resource
+    actions:
+      - name: Inject
+        handle: inject
+        description: Inject action
+  - name: Consignment
+    handle: consignment
+    description: Consignment resource
+    actions:
+      - name: Read
+        handle: read
+        description: Read action
+      - name: Admin Read
+        handle: adminread
+        description: Admin Read action
+      - name: Admin Write
+        handle: adminwrite
+        description: Admin Write action
+  - name: Task
+    handle: task
+    description: Task resource
+    actions:
+      - name: Read
+        handle: read
+        description: Read action
+      - name: Write
+        handle: write
+        description: Write action
+  - name: Profile
+    handle: profile
+    description: Profile resource
+    actions:
+      - name: Read
+        handle: read
+        description: Read action
+  - name: Storage
+    handle: storage
+    description: Storage resource
+    actions:
+      - name: Read
+        handle: read
+        description: Read action
+      - name: Write
+        handle: write
+        description: Write action
+---
+# File: DEA_Officer.yaml
+resource_type: role
+id: 00a31e9d-551e-417d-b546-126920074edc
+name: DEA Officer
+description: Role for DEA officers working tasks in the DEA deployment
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+permissions:
+  - resourceServerId: ea296a84-d286-493c-afd6-5c4f8d757318
+    permissions:
+      - consignment:read
+      - profile:read
+      - storage:read
+      - storage:write
+      - task:read
+      - task:write
+assignments:
+  - id: c8111b7a-4b0e-4d9c-97b6-454ca8a5aec6
+    type: group
+---
+# File: NswToDeaM2M.yaml
+resource_type: role
+id: c2571e8e-13ea-430c-ab8a-21b340545201
+name: NswToDeaM2M
+description: Role for NSW injecting workflows into the DEA deployment and replying on its parked steps
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+permissions:
+  - resourceServerId: ea296a84-d286-493c-afd6-5c4f8d757318
+    permissions:
+      - task:write
+      - workflow:inject
+assignments:
+  - id: bcfd24ca-aa95-45bd-81e8-16a8a90fdbf6
+    type: app
+---
+# File: DEA_Officers.yaml
+resource_type: group
+id: c8111b7a-4b0e-4d9c-97b6-454ca8a5aec6
+name: DEA Officers
+description: DEA officers group
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+---
+# File: DEA_Admin.yaml
+resource_type: role
+id: 7c3be7dc-5a81-4693-9d1c-7b9c46f25640
+name: DEA Admin
+description: Role for DEA admins, who view any case and its workflows and resolve or force-park their nodes
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+permissions:
+  - resourceServerId: ea296a84-d286-493c-afd6-5c4f8d757318
+    permissions:
+      - consignment:adminread
+      - consignment:adminwrite
+      - profile:read
+assignments:
+  - id: 98b365d8-1f89-4929-97c6-b4cecda336e9
+    type: group
+---
+# File: DEA_Admins.yaml
+resource_type: group
+id: 98b365d8-1f89-4929-97c6-b4cecda336e9
+name: DEA Admins
+description: DEA admins group
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+---
+# File: DeaPortalApp.yaml
+resource_type: application
+id: c6b0c2e1-78f3-4bf5-a394-f5a6580c187c
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+name: DeaPortalApp
+description: Application for the DEA officer portal (trader-app in agency mode)
+type: browser
+template: react
+logoUrl: https://ssl.gstatic.com/docs/common/profile/kiwi_lg.png
+authFlowId: 01900000-0000-7000-8000-000000000061
+registrationFlowId: 01900000-0000-7000-8000-000000000064
+isRegistrationFlowEnabled: false
+recoveryFlowId: 01900000-0000-7000-8000-000000000067
+isRecoveryFlowEnabled: false
+signOutFlowId: 01900000-0000-7000-8000-00000000006a
+themeId: 01900000-0000-7000-8000-000000000073
+assertion:
+  validityPeriod: 3600
+loginConsent:
+  validityPeriod: 0
+allowedUserTypes:
+  - Government_User
+inboundAuthConfig:
+  - type: oauth2
+    config:
+      clientId: OGA_PORTAL_APP_DEA
+      redirectUris:
+        - http://localhost:5177
+        - https://localhost:5177
+      postLogoutRedirectUris:
+        - http://localhost:5177
+        - https://localhost:5177
+      grantTypes:
+        - authorization_code
+        - refresh_token
+      responseTypes:
+        - code
+      tokenEndpointAuthMethod: none
+      pkceRequired: true
+      publicClient: true
+      requirePushedAuthorizationRequests: false
+      dpopBoundAccessTokens: false
+      includeActClaim: false
+      token:
+        accessToken:
+          userConfig:
+            validityPeriod: 3600
+            attributes:
+              - email
+              - phone_number
+              - family_name
+              - given_name
+              - groups
+              - roles
+              - ouHandle
+              - ouId
+              - ouName
+              - username
+        idToken:
+          validityPeriod: 3600
+          userAttributes:
+            - email
+            - family_name
+            - given_name
+            - groups
+            - roles
+            - ouHandle
+            - ouId
+            - ouName
+            - username
+          responseType: JWT
+        refreshToken:
+          validityPeriod: 86400
+      scopes:
+        - openid
+        - profile
+        - email
+        - group
+        - role
+        - ou
+        - consignment:read
+        - consignment:adminread
+        - consignment:adminwrite
+        - task:read
+        - task:write
+        - profile:read
+        - storage:read
+        - storage:write
+      userInfo:
+        responseType: JSON
+        userAttributes:
+          - family_name
+          - given_name
+          - email
+      scopeClaims:
+        ou:
+          - ouId
+          - ouHandle
+        phone:
+          - phone_number
+        profile:
+          - given_name
+          - family_name
+        role:
+          - roles
+        email:
+          - email
+        group:
+          - groups
+---
+# File: NSW_TO_DEA_M2M.yaml
+resource_type: application
+id: bcfd24ca-aa95-45bd-81e8-16a8a90fdbf6
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+name: NSW_TO_DEA_M2M
+description: Machine-to-machine integration for NSW to DEA
+type: m2m
+authFlowId: 01900000-0000-7000-8000-000000000061
+registrationFlowId: 01900000-0000-7000-8000-000000000064
+isRegistrationFlowEnabled: false
+recoveryFlowId: 01900000-0000-7000-8000-000000000067
+isRecoveryFlowEnabled: false
+signOutFlowId: 01900000-0000-7000-8000-00000000006a
+assertion:
+  validityPeriod: 3600
+loginConsent:
+  validityPeriod: 0
+inboundAuthConfig:
+  - type: oauth2
+    config:
+      clientId: NSW_TO_DEA
+      clientSecret: "{{ .M2M_CLIENT_SECRET }}"
+      grantTypes:
+        - client_credentials
+      tokenEndpointAuthMethod: client_secret_basic
+      pkceRequired: false
+      publicClient: false
+      requirePushedAuthorizationRequests: false
+      dpopBoundAccessTokens: false
+      includeActClaim: false
+      token:
+        accessToken:
+          userConfig:
+            validityPeriod: 3600
+          clientConfig:
+            validityPeriod: 3600
+        idToken:
+          validityPeriod: 3600
+        refreshToken:
+          validityPeriod: 86400
+      scopes:
+        - workflow:inject
+        - task:write
+      userInfo:
+        responseType: JSON
+      scopeClaims:
+        address:
+        email:
+        phone:
+        profile:
+        roles:
+          - roles

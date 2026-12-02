@@ -32,6 +32,7 @@ x-config-env: &config-env
   M2M_NSW_TO_CDA_SECRET: ${M2M_NSW_TO_CDA_SECRET:-1234}
   M2M_NSW_TO_SLPA_SECRET: ${M2M_NSW_TO_SLPA_SECRET:-1234}
   M2M_NSW_TO_EFC_SECRET: ${M2M_NSW_TO_EFC_SECRET:-1234}
+  M2M_NSW_TO_DEA_SECRET: ${M2M_NSW_TO_DEA_SECRET:-1234}
   M2M_NSW_TO_SLTB_SECRET: ${M2M_NSW_TO_SLTB_SECRET:-1234}
   M2M_NSW_TO_ASYCUDA_SECRET: ${M2M_NSW_TO_ASYCUDA_SECRET:-1234}
   DB_PASSWORD: ${DB_PASSWORD:-changeme}
@@ -84,6 +85,14 @@ x-fcau-config-env: &fcau-config-env
   M2M_FCAU_TO_NSW_SECRET: ${M2M_FCAU_TO_NSW_SECRET:-1234}
   DB_PASSWORD: ${DB_PASSWORD:-changeme}
   STORAGE_TOKEN_KEYSET: ${FCAU_STORAGE_TOKEN_KEYSET:-dev:ZmNhdS1sb2NhbC1kZXYtZmlsZS10b2tlbi1rZXktMDE=}
+
+# The same for DEA's dea-init and dea-api, on
+# configs/agency/dea/config.docker.yaml.
+x-dea-config-env: &dea-config-env
+  CONFIG_PATH: configs/agency/dea/config.docker.yaml
+  M2M_DEA_TO_NSW_SECRET: ${M2M_DEA_TO_NSW_SECRET:-1234}
+  DB_PASSWORD: ${DB_PASSWORD:-changeme}
+  STORAGE_TOKEN_KEYSET: ${DEA_STORAGE_TOKEN_KEYSET:-dev:ZGVhLWxvY2FsLWRldi1maWxlLXRva2VuLWtleS0wMDE=}
 
 services:
   # -------------------------------------------------------------------
@@ -852,3 +861,94 @@ services:
     volumes:
       - ./configs/agency/fcau/portal-config.js:/usr/share/nginx/html/config.js:ro
       - ./configs/agency/fcau/branding.json:/usr/share/nginx/html/configs/branding.json:ro
+
+  # -------------------------------------------------------------------
+  # 13. DEA Agency
+  # -------------------------------------------------------------------
+  # The same backend and trader-app run as DEA, the Department of Export Agriculture
+  # (mode: agency, see docs/agency.md), next to TNSW, exactly as CDA, EFC, NPQS, SLTB
+  # and FCAU do above: shared Postgres, Temporal and IdP, but its own database and
+  # Temporal namespace. Config lives in configs/agency/dea/ (config.docker.yaml for
+  # these services). TNSW reaches it at host.docker.internal:8084, as its
+  # config.docker.yaml services "dea" entry expects.
+
+  # One-shot: creates dea_db on the shared Postgres and the dea Temporal
+  # namespace if missing, then migrates dea_db. Same image as cda-init.
+  dea-init:
+    build:
+      context: .
+      additional_contexts:
+        migrate: service:migrate
+      dockerfile_inline: |
+        FROM postgres:16-alpine
+        COPY --from=temporalio/auto-setup:1.28.3 /usr/local/bin/temporal /usr/local/bin/temporal
+        COPY --from=migrate /usr/local/bin/migrate /usr/local/bin/migrate
+        COPY --from=migrate /app/migrations /app/migrations
+        WORKDIR /app
+    container_name: dea-init
+    networks:
+      - nsw-network
+    volumes:
+      - ./configs:/app/configs:ro
+    environment:
+      <<: *dea-config-env
+      PGHOST: db
+      PGUSER: ${DB_USERNAME:-postgres}
+      PGPASSWORD: ${DB_PASSWORD:-changeme}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        psql -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'dea_db'" | grep -q 1 \
+          || psql -d postgres -c 'CREATE DATABASE dea_db'
+        temporal operator namespace describe --namespace dea --address temporal:7233 >/dev/null 2>&1 \
+          || temporal operator namespace create --namespace dea --address temporal:7233
+        migrate up
+    depends_on:
+      db:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+    restart: "no"
+
+  dea-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dea-api
+    networks:
+      - nsw-network
+    ports:
+      # Fixed: the DEA portal's config and TNSW's "dea" service entry both call 8084.
+      - "8084:8080"
+    volumes:
+      - ./configs:/app/configs:ro
+      # For artifactLoader.type: local in config.docker.yaml — a one-trade-artifacts
+      # clone's dea/ dir.
+      - ${DEA_ARTIFACT_LOCAL_ROOT:-../one-trade-artifacts/dea}:/app/artifacts:ro
+    environment:
+      # Every server setting lives in configs/agency/dea/config.docker.yaml (see
+      # x-dea-config-env); what follows is only what the file cannot hold.
+      <<: *dea-config-env
+      # Same gate as the api service: insecure TLS is honored only in development.
+      APP_ENV: ${APP_ENV:-}
+    depends_on:
+      dea-init:
+        condition: service_completed_successfully
+      thunderid:
+        condition: service_started
+
+  dea-portal:
+    build:
+      context: ./portals
+      dockerfile: apps/trader-app/Dockerfile
+    container_name: dea-web
+    networks:
+      - nsw-network
+    ports:
+      # Fixed: portal-config.js's APP_URL and the IdP's redirect URI for
+      # OGA_PORTAL_APP_DEA are both on 5177.
+      - "5177:8080"
+    volumes:
+      - ./configs/agency/dea/portal-config.js:/usr/share/nginx/html/config.js:ro
+      - ./configs/agency/dea/branding.json:/usr/share/nginx/html/configs/branding.json:ro

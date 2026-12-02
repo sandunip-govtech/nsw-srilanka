@@ -74,6 +74,20 @@ attributes:
 credentials:
   password: "{{ .SAMPLE_USER_PASSWORD }}"
 ---
+# File: dea_officer.yaml
+resource_type: user
+id: 1de43ed8-9385-45cc-b7bf-37b94e68a239
+type: Government_User
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+attributes:
+  family_name: "Officer"
+  given_name: "DEA"
+  phone_number: "+94771234562"
+  username: "dea_officer"
+  email: "dea_officer@government.dev"
+credentials:
+  password: "{{ .SAMPLE_USER_PASSWORD }}"
+---
 # File: fcau_officer.yaml
 resource_type: user
 id: 01a13912-db40-78f9-b7fa-6a8d8f63fc84
@@ -197,6 +211,20 @@ attributes:
   given_name: "EFC"
   phone_number: "+94771234581"
   username: "efc_admin"
+credentials:
+  password: "{{ .SAMPLE_USER_PASSWORD }}"
+---
+# File: dea_admin.yaml
+resource_type: user
+id: 58472a30-56ae-4c18-940b-38d371fa6d57
+type: Government_User
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+attributes:
+  email: "dea_admin@government.dev"
+  family_name: "Admin"
+  given_name: "DEA"
+  phone_number: "+94771234585"
+  username: "dea_admin"
 credentials:
   password: "{{ .SAMPLE_USER_PASSWORD }}"
 ---
@@ -522,6 +550,16 @@ members:
   - id: 01a13912-dab4-74b1-866f-4d42655a558a
     type: user
 ---
+# File: DEA_Officers.yaml
+resource_type: group
+id: c8111b7a-4b0e-4d9c-97b6-454ca8a5aec6
+name: DEA Officers
+description: DEA officers group
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+members:
+  - id: 1de43ed8-9385-45cc-b7bf-37b94e68a239
+    type: user
+---
 # File: FCAU_Officers.yaml
 resource_type: group
 id: 01a13912-d3e2-7e28-bf72-d545885fccc8
@@ -570,6 +608,16 @@ description: EFC admins group
 ouId: 01a13912-d22e-7f09-a8cd-486cf6438e0f
 members:
   - id: 360f24e4-b7c5-454e-991c-c9195af1bfb7
+    type: user
+---
+# File: DEA_Admins.yaml
+resource_type: group
+id: 98b365d8-1f89-4929-97c6-b4cecda336e9
+name: DEA Admins
+description: DEA admins group
+ouId: 87a57563-c07f-40f8-a7e3-24e4aa6ab004
+members:
+  - id: 58472a30-56ae-4c18-940b-38d371fa6d57
     type: user
 ---
 # File: FCAU_Admins.yaml
