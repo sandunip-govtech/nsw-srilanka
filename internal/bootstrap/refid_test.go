@@ -92,6 +92,14 @@ func TestCommittedRefIDFormats(t *testing.T) {
 			params: map[string]string{"serial": "1205/26"}, want: "PQC/S/1205/26",
 		},
 		{
+			name: "DEA quality certificate number", configs: deaConfigs, issuer: "DEA", idType: "quality_certificate_no",
+			want: "DEA/CQC/" + now.Format("2006") + "/00001",
+		},
+		{
+			name: "DEA sample number", configs: deaConfigs, issuer: "DEA", idType: "sample_no",
+			want: "DEA/SMP/" + now.Format("2006") + "/00001",
+		},
+		{
 			name: "default payment ref", configs: tnsw, issuer: "TNSW", idType: "payment_ref",
 			pattern: `^TNSW[A-Z0-9]{8}$`,
 		},
@@ -142,6 +150,10 @@ var (
 		{file: "configs/agency/cda/config.yaml"},
 		{file: "configs/agency/cda/config.docker.yaml"},
 	}
+	deaConfigs = []committedConfig{
+		{file: "configs/agency/dea/config.yaml"},
+		{file: "configs/agency/dea/config.docker.yaml"},
+	}
 	npqsConfigs = []committedConfig{
 		{file: "configs/agency/npqs/config.yaml"},
 		{file: "configs/agency/npqs/config.docker.yaml"},
@@ -187,6 +199,8 @@ func TestCommittedRefIDFormats_UseColomboTime(t *testing.T) {
 			params: map[string]string{"officeLocation": "NPQS-KAT"}, want: "TNSW/NPQS/NPQS-KAT/PC/2027/000001",
 		},
 		{name: "NPQS lab sample ref", configs: npqsConfigs, issuer: "NPQS", idType: "lab_sample_ref", want: "PQS/2027/0001"},
+		{name: "DEA quality certificate number", configs: deaConfigs, issuer: "DEA", idType: "quality_certificate_no", want: "DEA/CQC/2027/00001"},
+		{name: "DEA sample number", configs: deaConfigs, issuer: "DEA", idType: "sample_no", want: "DEA/SMP/2027/00001"},
 		{name: "SLTB sample ref", configs: sltbConfigs, issuer: "SLTB", idType: "sample_ref", want: "2027/01/0001"},
 	} {
 		for _, c := range tc.configs {

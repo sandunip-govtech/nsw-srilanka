@@ -110,7 +110,12 @@ flows:
     caseColumns: { name: /traderCompany/name }
     workflows:
       - { id: dea_application_review, clients: [tnsw] }
+      - { id: dea_sample_collection, clients: [tnsw] }
+      - { id: dea_lab_testing, clients: [tnsw] }
+      - { id: dea_lot_inspection, clients: [tnsw] }
       - { id: dea_quality_inspection, clients: [tnsw] }
+      - { id: dea_inspection_fee_review_receipt, clients: [tnsw] }
+      - { id: dea_inspection_fee_confirm, clients: [tnsw] }
 
 # The dea folder of a one-trade-artifacts clone, which compose bind-mounts
 # at /app/artifacts: ../one-trade-artifacts/dea by default, or set
@@ -154,9 +159,41 @@ services:
         endpointParams:
           resource: https://api.nsw-srilanka.local
 
-# The dea artifacts use no REFID_GENERATOR tasks.
 refid:
-  issuers: []
+  issuers:
+    - issuer: DEA
+      formats:
+        # Quality certificate number, given when an inspection is approved.
+        # Reset by year (Colombo time). Produces: DEA/CQC/2026/00001
+        - idType: quality_certificate_no
+          timezone: Asia/Colombo
+          segments:
+            - type: literal
+              value: "DEA/CQC/"
+            - type: date
+              format: "yyyy"
+            - type: literal
+              value: "/"
+            - type: sequence
+              sequence:
+                scopeKey: "{issuer}:{idType}:{yyyy}"
+                padding: 5
+
+        # Sample number, given when the officer draws the inspection sample.
+        # Reset by year (Colombo time). Produces: DEA/SMP/2026/00001
+        - idType: sample_no
+          timezone: Asia/Colombo
+          segments:
+            - type: literal
+              value: "DEA/SMP/"
+            - type: date
+              format: "yyyy"
+            - type: literal
+              value: "/"
+            - type: sequence
+              sequence:
+                scopeKey: "{issuer}:{idType}:{yyyy}"
+                padding: 5
 
 # Optional, and off for local development: uncomment to send email and SMS.
 # notification:

@@ -16,14 +16,20 @@ DEA keeps no files of its own. Its `storage` section is `type: proxy` to the `tn
 service, so officers open and upload the documents in TNSW's storage, calling
 TNSW as `DEA_TO_NSW`. Officers' uploads go to TNSW's upload route (`storage:write`). DEA generates no files itself, so its client doesn't hold `storage:internalwrite`, the scope of TNSW's internal upload route. `storage.proxy.allowedUploadTypes` is what its officers may upload.
 
-DEA reviews cinnamon export applications and inspects the lots for the export quality
-certificate. `flows.clients` lists the two workflows TNSW may start here, both from the
-`dea` folder of `one-trade-artifacts`:
+DEA reviews cinnamon export applications, confirms the inspection fee when it is not paid
+through GovPay, collects and lab-tests a sample, inspects the lots, and decides on the export
+quality certificate. `flows.clients` lists the seven workflows TNSW may start here, all from
+the `dea` folder of `one-trade-artifacts`:
 
-| Workflow                 | Started by TNSW's step                                             | Officer task                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `dea_application_review` | `dea-cinnamon-application--dea-review` (Step 1, the application)   | Review the application; approve it, or ask the exporter for more information and review the resubmission      |
-| `dea_quality_inspection` | `dea-cinnamon-inspection--dea-inspection` (Step 2, the inspection) | Record the inspection results; approve with the certificate number, or return it to the exporter with remarks |
+| Workflow                            | Started by TNSW's step                                                       | Officer task                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `dea_application_review`            | `dea-cinnamon-application--dea-review` (Step 1, the application)             | Review the application; approve it, or ask the exporter for more information and review the resubmission           |
+| `dea_inspection_fee_review_receipt` | `dea-pay-inspection-fee--review-receipt` (Step 2, the fee, by bank transfer) | Verify the uploaded receipt, or ask the exporter to upload it again                                                |
+| `dea_inspection_fee_confirm`        | `dea-pay-inspection-fee--confirm-payment` (Step 2, the fee, at the counter)  | Confirm the counter payment was received, or mark it not received                                                  |
+| `dea_sample_collection`             | `dea-cinnamon-sample--dea-review` (Step 3, sample collection)                | Record the sealed sample drawn from the lots, under a generated sample number                                      |
+| `dea_lab_testing`                   | `dea-cinnamon-lab--dea-review` (Step 4, lab testing)                         | Record the sample's moisture, volatile oil and extraneous matter, with the lab report                              |
+| `dea_lot_inspection`                | `dea-cinnamon-lot-inspection--dea-review` (Step 5, lot inspection)           | Inspect the lots against their declared product form and grade                                                     |
+| `dea_quality_inspection`            | `dea-cinnamon-inspection--dea-inspection` (Step 6, the decision)             | Decide on the certificate: approve (which generates the certificate number and document) or return it with remarks |
 
 The YAML's `services` list registers `tnsw` for storage and the workflows'
 `notify_decision` callbacks (`POST /api/v1/callbacks/{callbackToken}`).
