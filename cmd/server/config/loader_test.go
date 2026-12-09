@@ -165,7 +165,7 @@ func TestLoadFile_ExamplesLoad(t *testing.T) {
 	for _, k := range []string{"DB_PASSWORD", "SLPA_WEBHOOK_SECRET", "STORAGE_LOCAL_PUT_SECRET"} {
 		t.Setenv(k, "example-"+k)
 	}
-	for _, agency := range []string{"NPQS", "FCAU", "CDA", "SLPA", "EFC", "SLTB", "ASYCUDA"} {
+	for _, agency := range []string{"NPQS", "FCAU", "CDA", "SLPA", "EFC", "DEA", "SLTB", "ASYCUDA"} {
 		t.Setenv("M2M_NSW_TO_"+agency+"_SECRET", "example-client-secret")
 	}
 	// Validated as a keyset, so it takes the form .env.example gives it.
