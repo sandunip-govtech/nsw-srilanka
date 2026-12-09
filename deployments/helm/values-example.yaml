@@ -502,6 +502,10 @@ backend:
               services:
                 app_fee: { service_id: "001" }
                 kcfn_fee: { service_id: "002" }
+            dea:
+              defaults: { subinst_id: "005" }
+              services:
+                inspection_fee: { service_id: "001" }
 
     # Reference ID formats for payment references and REFID_GENERATOR steps;
     # see configs/config.example.yaml. A step fails if it names a format

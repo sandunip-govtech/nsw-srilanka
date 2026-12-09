@@ -441,6 +441,10 @@ payment:
           services:
             app_fee: { service_id: "001" }
             kcfn_fee: { service_id: "002" }
+        dea:
+          defaults: { subinst_id: "005" }
+          services:
+            inspection_fee: { service_id: "001" }
 
 # Reference ID formats, in the schema of github.com/OpenNSW/core/refid (see its
 # example_config.yaml for every segment option). Two kinds of steps use them.
