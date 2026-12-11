@@ -137,6 +137,9 @@ backend:
     M2M_NSW_TO_EFC_SECRET:
       valueFrom:
         secretKeyRef: { name: nsw-secrets, key: m2m-efc-secret }
+    M2M_NSW_TO_DEA_SECRET:
+      valueFrom:
+        secretKeyRef: { name: nsw-secrets, key: m2m-dea-secret }
     M2M_NSW_TO_SLTB_SECRET:
       valueFrom:
         secretKeyRef: { name: nsw-secrets, key: m2m-sltb-secret }
@@ -335,6 +338,7 @@ backend:
         npqs: NPQS_TO_NSW
         cda: CDA_TO_NSW
         efc: EFC_TO_NSW
+        dea: DEA_TO_NSW
         sltb: SLTB_TO_NSW
         slce: SLCE_TO_NSW
         govpay: GOVPAY_TO_NSW
@@ -435,6 +439,20 @@ backend:
               - task:write
             endpointParams:
               resource: https://api.efc.nsw-agency.local
+      - id: dea
+        url: http://localhost:8084
+        timeout: 30s
+        auth:
+          type: oauth2
+          oauth2:
+            tokenURL: http://localhost:8090/oauth2/token
+            clientID: NSW_TO_DEA
+            clientSecret: "{{env:M2M_NSW_TO_DEA_SECRET}}"
+            scopes:
+              - workflow:inject
+              - task:write
+            endpointParams:
+              resource: https://api.dea.nsw-agency.local
       - id: customs-asycuda
         url: https://customs-asycuda.example.com
         timeout: 30s
