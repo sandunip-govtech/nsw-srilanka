@@ -257,6 +257,8 @@ backend:
       allowedInternalUploadTypes:
         npqs:
           - text/html
+        dea:
+          - text/html
       # The file name extensions an upload of each type may have, on either
       # upload route, in order of preference: a name ending in another is refused
       # with 400, and a name without one is given the first. The stored file keeps

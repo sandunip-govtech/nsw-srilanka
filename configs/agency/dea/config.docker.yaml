@@ -46,11 +46,10 @@ temporal:
 # DEA keeps no files of its own: it serves TNSW's storage, calling TNSW as
 # DEA_TO_NSW (services entry tnsw), so officers open the documents
 # traders uploaded there. Officers' uploads go to TNSW's upload route
-# (scope storage:write), so TNSW checks them like a trader's. DEA
-# generates no files itself, so DEA_TO_NSW doesn't hold
-# storage:internalwrite, the scope of TNSW's internal upload route
-# (internalUploadPath). A step that stores a generated file needs it granted
-# in the IdP and added to the tnsw service's scopes.
+# (scope storage:write), so TNSW checks them like a trader's. The files this
+# agency generates itself (the quality certificate) go to TNSW's internal
+# upload route (scope storage:internalwrite), which accepts the types TNSW
+# grants this client.
 storage:
   type: proxy
   # Seals the file tokens officers hold in place of stored file keys (here,
@@ -156,6 +155,7 @@ services:
           - task:write
           - storage:read
           - storage:write
+          - storage:internalwrite
         endpointParams:
           resource: https://api.nsw-srilanka.local
 

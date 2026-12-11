@@ -14,7 +14,7 @@ Values marked ASSUMED in `config.yaml` are placeholders to replace.
 
 DEA keeps no files of its own. Its `storage` section is `type: proxy` to the `tnsw`
 service, so officers open and upload the documents in TNSW's storage, calling
-TNSW as `DEA_TO_NSW`. Officers' uploads go to TNSW's upload route (`storage:write`). DEA generates no files itself, so its client doesn't hold `storage:internalwrite`, the scope of TNSW's internal upload route. `storage.proxy.allowedUploadTypes` is what its officers may upload.
+TNSW as `DEA_TO_NSW`. Officers' uploads go to TNSW's upload route (`storage:write`). The quality certificate DEA generates goes to TNSW's internal upload route, so its client holds `storage:internalwrite` (the IdP's `AGENCY_TO_TNSW_PRIVILEGED` role), and TNSW grants it `text/html` in `storage.allowedInternalUploadTypes`. `storage.proxy.allowedUploadTypes` is what its officers may upload.
 
 DEA reviews cinnamon export applications, confirms the inspection fee when it is not paid
 through GovPay, collects and lab-tests a sample, inspects the lots, and decides on the export

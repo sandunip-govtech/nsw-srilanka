@@ -111,10 +111,12 @@ storage:
   # an agency's HTML_DOCUMENT_GENERATOR stores here. Not read when type is
   # proxy. Unlike allowedUploadTypes it may list a type a browser opens as a
   # document: inlineTypes lists text/html, so an agency that generates HTML
-  # needs it granted: NPQS does. Only the clients named here, holding the
+  # needs it granted: NPQS and DEA do. Only the clients named here, holding the
   # storage:internalwrite scope, can store such a type.
   allowedInternalUploadTypes:
     npqs:
+      - text/html
+    dea:
       - text/html
   # The file name extensions an upload of each type may have, on either
   # upload route, in order of preference: a name ending in another is refused
